@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brewed · Coffee chats for livelihoods</title>
+<style>
+  :root{--bg:#fbf6f0;--card:#fff;--ink:#2b1d14;--muted:#7a6656;--brand:#8a4b21;--brand2:#c8793a;
+        --ok:#2f7d4f;--bad:#b3392f;--line:#eadfd2;--chip:#f4e7d8}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+  .wrap{max-width:720px;margin:0 auto;padding:16px 14px 90px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .logo{font-size:1.7rem;font-weight:800;color:var(--brand);letter-spacing:-.5px}
+  .tag{color:var(--muted);font-size:.85rem}
+  .banner{border-radius:12px;padding:9px 14px;font-size:.9rem;font-weight:600;margin-bottom:12px}
+  .banner.demo{background:#fff3d6;color:#7a5200;border:1px solid #f0d58c}
+  .banner.ok{background:#dff3e6;color:#1e5d38;border:1px solid #a9dcb9}
+  nav{display:flex;gap:6px;background:var(--chip);padding:5px;border-radius:14px;margin-bottom:14px}
+  nav button{flex:1;border:0;background:transparent;padding:10px 6px;border-radius:10px;font-weight:700;color:var(--muted);cursor:pointer;font-size:.92rem}
+  nav button.active{background:var(--card);color:var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+  .badge-count{background:var(--brand2);color:#fff;border-radius:99px;padding:1px 7px;font-size:.75rem;margin-left:4px}
+  section{display:none}
+  section.active{display:block}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  label{display:block;font-weight:700;font-size:.88rem;margin:12px 0 4px}
+  input[type=text],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fffdfb}
+  textarea{min-height:96px;resize:vertical}
+  .checks{display:flex;flex-wrap:wrap;gap:8px}
+  .checks label{margin:0;font-weight:600;background:var(--chip);padding:8px 12px;border-radius:99px;cursor:pointer;font-size:.85rem}
+  .checks input{margin-right:6px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .btn{border:0;border-radius:12px;padding:12px 18px;font-weight:800;font-size:.95rem;cursor:pointer;background:var(--brand);color:#fff}
+  .btn.light{background:var(--chip);color:var(--brand)}
+  .btn.danger{background:#fbe6e3;color:var(--bad)}
+  .btn.big{width:100%;margin-top:16px;font-size:1.02rem}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .mic{background:var(--brand2);color:#fff}
+  .mic.live{background:var(--bad);animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.6}}
+  .hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+  .micstatus{font-size:.82rem;color:var(--muted);min-height:1.2em}
+  .pcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 8px 24px rgba(80,40,10,.1);transition:transform .35s ease,opacity .35s ease}
+  .pcard.fly-left{transform:translateX(-120%) rotate(-12deg);opacity:0}
+  .pcard.fly-right{transform:translateX(120%) rotate(12deg);opacity:0}
+  .top{display:flex;gap:12px;align-items:center}
+  .avatar{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex:none}
+  .pname{font-weight:800;font-size:1.15rem}
+  .prole{color:var(--muted);font-size:.88rem}
+  .verify{display:inline-block;background:#dff3e6;color:#1e5d38;font-weight:700;font-size:.78rem;padding:3px 10px;border-radius:99px;margin-top:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .chip{background:var(--chip);color:var(--brand);padding:4px 10px;border-radius:99px;font-size:.78rem;font-weight:700}
+  .chip.goal{background:#eef0fb;color:#3b4aa3}
+  .vibe{font-size:.95rem;margin:8px 0}
+  .quote{background:#fff7ec;border-left:4px solid var(--brand2);padding:9px 12px;border-radius:8px;font-size:.9rem}
+  .actions{display:flex;gap:12px;margin-top:14px}
+  .actions .btn{flex:1;font-size:1rem}
+  .pass{background:#f1e9e2;color:#5a4636}
+  .go{background:var(--brand);color:#fff}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px}
+  .small{font-size:.82rem;color:var(--muted)}
+  .brief h4{margin:12px 0 4px;color:var(--brand)}
+  .brief ul,.brief ol{margin:0;padding-left:20px;font-size:.9rem}
+  .brief li{margin-bottom:3px}
+  .fmt{background:#fff3d6;border-radius:10px;padding:10px 12px;font-size:.9rem;font-weight:600}
+  .safe{background:#fbe6e3;border-radius:10px;padding:10px 12px;font-size:.82rem;margin-top:10px}
+  .overlay{position:fixed;inset:0;background:rgba(30,15,5,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+  .overlay.show{display:flex}
+  .modal{background:var(--card);border-radius:20px;padding:18px;max-width:480px;width:100%;max-height:92vh;overflow:auto}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .3s;z-index:60;max-width:92vw;text-align:center}
+  #toast.show{opacity:1}
+  footer{text-align:center;margin-top:22px}
+  footer button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.8rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="logo">☕ Brewed</div><div class="tag">Real 15-minute coffee chats for livelihoods &amp; small business</div></div>
+  </header>
+
+  <!-- Status banner is rendered by the server, so it shows even before JavaScript loads -->
+  {% if key_set %}
+  <div class="banner ok" id="keyBanner">✅ API key detected — AI-enhanced Coffee Briefs on (local fallback if offline)</div>
+  {% else %}
+  <div class="banner demo" id="keyBanner">🟡 Key not set — running local demo mode</div>
+  {% endif %}
+
+  <nav>
+    <button class="active" data-tab="profile">1 · My Profile</button>
+    <button data-tab="discover">2 · Discover</button>
+    <button data-tab="matches">3 · Matches <span id="matchCount" class="badge-count" style="display:none">0</span></button>
+  </nav>
+
+  <!-- ===================== TAB 1: CREATE VERIFIED PROFILE ===================== -->
+  <section id="tab-profile" class="active">
+    <div class="panel">
+      <h2 style="margin-top:0">Create Verified Profile</h2>
+      <div class="small">Verification-first: real people only. (In this prototype, verification is simulated with a pledge; a real launch would add phone OTP + ID/portfolio checks.)</div>
+      <form id="profileForm" autocomplete="off">
+        <label for="fName">Your name</label>
+        <input type="text" id="fName" placeholder="e.g. Priya Nair">
+        <label for="fRole">What do you do?</label>
+        <input type="text" id="fRole" placeholder="e.g. Owner, Priya's Pickles (home business)">
+        <label for="fCategory">I am a…</label>
+        <select id="fCategory"></select>
+        <label for="fCity">City hub</label>
+        <select id="fCity"></select>
+        <label>Chat intents (pick one or more)</label>
+        <div class="checks" id="fIntents"></div>
+        <label for="fGoals">My goals (comma separated)</label>
+        <input type="text" id="fGoals" placeholder="e.g. instagram sales, first internship, pricing">
+        <label for="fStarter">My preferred conversation starter</label>
+        <input type="text" id="fStarter" placeholder="e.g. What is the best advice you ever got?">
+
+        <label for="fVibe">☕ Coffee vibe check (speak or type)</label>
+        <div class="row">
+          <button type="button" class="btn mic" id="vibeMic">🎤 Speak</button>
+          <select id="vibeLang" style="width:auto">
+            <option value="en-IN">English (India)</option>
+            <option value="hi-IN">हिन्दी (Hindi)</option>
+          </select>
+        </div>
+        <textarea id="fVibe" placeholder="Tell people who you are and what you want from a 15-minute chat. Hinglish is welcome!"></textarea>
+        <div class="micstatus" id="vibeStatus"></div>
+        <div class="hint">Using <b>Wispr Flow</b>? Click inside the box above, hold your Wispr hotkey and speak (English or Hinglish). Your words land here, and you can edit them before publishing.</div>
+
+        <label style="font-weight:600"><input type="checkbox" id="fConsent"> I confirm my details are real, and I will only meet in public places.</label>
+        <button type="submit" class="btn big" id="saveProfile">✅ Create Verified Profile</button>
+      </form>
+    </div>
+    <div id="myCard"></div>
+  </section>
+
+  <!-- ===================== TAB 2: SWIPE DECK ===================== -->
+  <section id="tab-discover">
+    <div class="small" id="deckInfo" style="margin-bottom:8px"></div>
+    <div id="deck"></div>
+    <div class="hint" style="text-align:center">Tip: ← arrow = Pass, → arrow = Coffee Intro</div>
+  </section>
+
+  <!-- ===================== TAB 3: MATCHES & BRIEFS ===================== -->
+  <section id="tab-matches">
+    <div id="matchList"></div>
+    <div id="pendingList"></div>
+  </section>
+
+  <footer><button id="resetBtn">Reset demo data</button></footer>
+</div>
+
+<!-- Coffee intro modal (voice note when swiping right) -->
+<div class="overlay" id="introModal">
+  <div class="modal">
+    <h3 style="margin-top:0" id="introTitle">Send a coffee intro</h3>
+    <div class="small">Say a short voice intro (10–15 seconds). It is sent only to this person, and it is a double opt-in: you chat only if they say yes too.</div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="btn mic" id="introMic">🎤 Speak intro</button>
+      <select id="introLang" style="width:auto">
+        <option value="en-IN">English (India)</option>
+        <option value="hi-IN">हिन्दी (Hindi)</option>
+      </select>
+    </div>
+    <textarea id="introNote" placeholder="Hi! I also sell online and would love a quick chat about…"></textarea>
+    <div class="micstatus" id="introStatus"></div>
+    <div class="hint">Wispr Flow users: click the box and dictate in English or Hinglish, then edit.</div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="sendIntro">☕ Send Coffee Intro</button>
+      <button class="btn light" id="cancelIntro">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Report / Unmatch modal -->
+<div class="overlay" id="reportModal">
+  <div class="modal">
+    <h3 style="margin-top:0">Report / Unmatch</h3>
+    <div class="small">Your safety comes first. Unmatching removes this chat for both of you.</div>
+    <label for="reportReason">What happened?</label>
+    <select id="reportReason">
+      <option>Made me uncomfortable</option>
+      <option>Not who they said they were</option>
+      <option>Spam or selling aggressively</option>
+      <option>Asked to meet in a private place</option>
+      <option>Just not a fit</option>
+    </select>
+    <label style="font-weight:600"><input type="checkbox" id="reportFlag" checked> Also report to the Brewed safety team</label>
+    <div class="row" style="margin-top:14px">
+      <button class="btn danger" id="confirmReport">Unmatch</button>
+      <button class="btn light" id="cancelReport">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+{% raw %}
+<script>
+/* ------------------------------ small helpers ------------------------------ */
+const $ = (sel) => document.querySelector(sel);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g,
+  (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let S = null;                 // latest app state from the server
+let introTarget = null;       // profile id currently getting an intro
+let reportTarget = null;      // match id currently being reported
+let busy = false;             // blocks double-swipes during animation
+
+async function api(path, method = "GET", body = null) {
+  const opts = { method, headers: { "Content-Type": "application/json" } };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Something went wrong");
+  return data;
+}
+
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+function showTab(name) {
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll("section").forEach((s) => s.classList.toggle("active", s.id === "tab-" + name));
+}
+
+/* ------------------------------ voice input -------------------------------- */
+// Browser speech recognition (works in Chrome / Edge; needs internet + mic permission)
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function setupMic(btn, area, statusEl, langSel) {
+  if (!SR) {
+    // Graceful fallback for Firefox / Safari / unsupported browsers
+    btn.disabled = true;
+    btn.textContent = "🎤 Not supported";
+    statusEl.textContent = "Live speech isn't supported in this browser. Use Chrome or Edge, " +
+      "or simply type, or dictate with Wispr Flow into the box.";
+    return;
+  }
+  let rec = null, listening = false, baseText = "";
+  btn.addEventListener("click", () => {
+    if (listening) { rec.stop(); return; }
+    rec = new SR();
+    rec.lang = langSel ? langSel.value : "en-IN";
+    rec.interimResults = true;
+    rec.continuous = true;
+    baseText = area.value.trim() ? area.value.trim() + " " : "";
+    rec.onstart = () => {
+      listening = true;
+      btn.classList.add("live");
+      btn.textContent = "⏹ Stop";
+      statusEl.textContent = "Listening… speak now.";
+    };
+    rec.onresult = (e) => {
+      let text = "";
+      for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+      area.value = baseText + text;
+    };
+    rec.onerror = (e) => {
+      const msg = e.error === "not-allowed"
+        ? "Microphone permission was blocked. Allow it in your browser, or type / use Wispr Flow."
+        : "Speech error (" + e.error + "). You can still type or use Wispr Flow.";
+      statusEl.textContent = msg;
+    };
+    rec.onend = () => {
+      listening = false;
+      btn.classList.remove("live");
+      btn.textContent = btn.id === "introMic" ? "🎤 Speak intro" : "🎤 Speak";
+      if (statusEl.textContent === "Listening… speak now.") statusEl.textContent = "Done. Edit the text if you like.";
+    };
+    try { rec.start(); } catch (err) { statusEl.textContent = "Could not start the microphone."; }
+  });
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) { toast("Read-aloud isn't supported in this browser."); return; }
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+}
+
+/* ------------------------------ rendering ---------------------------------- */
+function profileCard(p, withActions) {
+  const chips = (p.intents || []).map((i) => `<span class="chip">${esc(i)}</span>`).join("");
+  const goals = (p.goals || []).map((g) => `<span class="chip goal">🎯 ${esc(g)}</span>`).join("");
+  return `
+  <div class="pcard" id="topCard">
+    <div class="top">
+      <div class="avatar" style="background:${esc(p.color)}22">${esc(p.emoji)}</div>
+      <div>
+        <div class="pname">${esc(p.name)}</div>
+        <div class="prole">${esc(p.role)} · ${esc(p.city)}</div>
+        <span class="verify">✔ ${esc(p.verification)}</span>
+      </div>
+    </div>
+    <div class="chips">${chips}</div>
+    <div class="vibe">“${esc(p.vibe)}”</div>
+    <div class="chips">${goals}</div>
+    <div class="quote">💬 <b>Preferred starter:</b> ${esc(p.starter)}</div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn light" data-action="speak" data-id="${esc(p.id)}">🔊 Hear vibe check</button>
+    </div>
+    ${withActions ? `
+    <div class="actions">
+      <button class="btn pass" data-action="pass">✕ Left Pass</button>
+      <button class="btn go" data-action="intro">☕ Right Coffee Intro</button>
+    </div>` : ""}
+  </div>`;
+}
+
+function renderMyCard() {
+  $("#myCard").innerHTML = S.me
+    ? `<h3>Your public card</h3>${profileCard(S.me, false)}`
+    : "";
+}
+
+function renderDeck() {
+  const deck = $("#deck");
+  if (!S.me) {
+    $("#deckInfo").textContent = "";
+    deck.innerHTML = `<div class="panel empty">Create your verified profile first, so people know who is asking for coffee.<br><br>
+      <button class="btn" data-action="goto-profile">Create Verified Profile</button></div>`;
+    return;
+  }
+  $("#deckInfo").textContent = S.deck.length + " verified profile(s) left to see";
+  if (!S.deck.length) {
+    deck.innerHTML = `<div class="panel empty">☕ You've seen everyone nearby!<br>Check your Matches tab, or use “Reset demo data” below to replay.</div>`;
+    return;
+  }
+  deck.innerHTML = profileCard(S.deck[0], true);
+}
+
+function briefHtml(b) {
+  if (!b) return "";
+  const li = (arr) => (arr || []).map((x) => `<li>${esc(x)}</li>`).join("");
+  return `
+  <div class="brief">
+    <h4>🎯 Shared goals</h4><ul>${li(b.shared_goals)}</ul>
+    <h4>💬 Conversation starters</h4><ul>${li(b.conversation_starters)}</ul>
+    <h4>⏱ Suggested 15-min chat format</h4>
+    <div class="fmt">${esc(b.format)}<div class="small" style="font-weight:400">${esc(b.format_reason)}</div></div>
+    <h4>🗓 Mini agenda</h4><ol>${li(b.agenda)}</ol>
+    <div class="safe">🛡 ${esc(b.safety_note)}</div>
+    <div class="small" style="margin-top:6px">Brief source: ${b.source === "ai" ? "AI-enhanced" : "local demo generator"}</div>
+  </div>`;
+}
+
+function renderMatches() {
+  const list = $("#matchList");
+  if (!S.matches.length) {
+    list.innerHTML = `<div class="panel empty">No mutual matches yet. Send a Coffee Intro in the Discover tab. ☕</div>`;
+  } else {
+    list.innerHTML = S.matches.map((m) => `
+      <div class="panel">
+        <div class="top">
+          <div class="avatar" style="background:${esc(m.profile.color)}22">${esc(m.profile.emoji)}</div>
+          <div>
+            <div class="pname">🎉 It's a match with ${esc(m.profile.name)}</div>
+            <div class="prole">${esc(m.profile.role)} · ${esc(m.profile.city)}</div>
+            <span class="verify">✔ ${esc(m.profile.verification)}</span>
+          </div>
+        </div>
+        <div class="quote" style="margin-top:10px"><b>Your intro:</b> ${esc(m.intro_note)}</div>
+        ${m.reply ? `<div class="quote" style="margin-top:8px;background:#eef8f1;border-color:#2f7d4f"><b>${esc(m.profile.name.split(" ")[0])} replied:</b> ${esc(m.reply)}</div>` : ""}
+        <div class="row" style="margin-top:12px">
+          <button class="btn" data-action="brief" data-id="${esc(m.id)}">${m.brief ? "🔄 Refresh" : "📋 Generate"} Post-Match Coffee Brief</button>
+          <button class="btn danger" data-action="report" data-id="${esc(m.id)}">🚩 Report / Unmatch</button>
+        </div>
+        ${briefHtml(m.brief)}
+      </div>`).join("");
+  }
+  $("#pendingList").innerHTML = S.pending.length
+    ? `<h3>⏳ Waiting for a reply</h3>` + S.pending.map((p) => `
+      <div class="panel"><b>${esc(p.profile.name)}</b> <span class="small">· ${esc(p.profile.role)}</span>
+      <div class="small">Intro sent. A match appears only when they say yes too (double opt-in).</div></div>`).join("")
+    : "";
+}
+
+function renderAll() {
+  const c = $("#matchCount");
+  c.textContent = S.matches.length;
+  c.style.display = S.matches.length ? "inline" : "none";
+  renderMyCard();
+  renderDeck();
+  renderMatches();
+}
+
+/* ------------------------------ profile form ------------------------------- */
+function buildForm() {
+  $("#fCategory").innerHTML = S.options.categories.map((c) => `<option>${esc(c)}</option>`).join("");
+  $("#fCity").innerHTML = S.options.cities.map((c) => `<option>${esc(c)}</option>`).join("");
+  $("#fIntents").innerHTML = S.options.intents.map((i) =>
+    `<label><input type="checkbox" value="${esc(i)}">${esc(i)}</label>`).join("");
+  if (S.me) {                      // pre-fill if a profile already exists
+    $("#fName").value = S.me.name;
+    $("#fRole").value = S.me.role;
+    $("#fCategory").value = S.me.category;
+    $("#fCity").value = S.me.city;
+    $("#fGoals").value = (S.me.goals || []).join(", ");
+    $("#fStarter").value = S.me.starter;
+    $("#fVibe").value = S.me.vibe;
+    document.querySelectorAll("#fIntents input").forEach((cb) => { cb.checked = S.me.intents.includes(cb.value); });
+  }
+}
+
+$("#profileForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = {
+    name: $("#fName").value, role: $("#fRole").value, category: $("#fCategory").value,
+    city: $("#fCity").value, goals: $("#fGoals").value, starter: $("#fStarter").value,
+    vibe: $("#fVibe").value, consent: $("#fConsent").checked,
+    intents: [...document.querySelectorAll("#fIntents input:checked")].map((cb) => cb.value),
+  };
+  try {
+    S = await api("/api/profile", "POST", body);
+    renderAll();
+    toast("Profile verified (demo)! Now discover people ☕");
+    showTab("discover");
+  } catch (err) { toast(err.message); }
+});
+
+/* ------------------------------ swiping ------------------------------------ */
+async function doSwipe(direction, note) {
+  if (busy) return;
+  if (!S.me) { toast("Create your profile first."); showTab("profile"); return; }
+  const top = S.deck[0];
+  if (!top) return;
+  busy = true;
+  const card = $("#topCard");
+  if (card) card.classList.add(direction === "left" ? "fly-left" : "fly-right");
+  await new Promise((r) => setTimeout(r, 330));       // let the animation play
+  try {
+    const res = await api("/api/swipe", "POST", { profile_id: top.id, direction, intro_note: note || "" });
+    S = res;
+    renderAll();
+    if (res.result === "matched") toast("🎉 It's a match with " + res.name + "! Open the Matches tab.");
+    else if (res.result === "pending") toast("Intro sent to " + res.name + ". Waiting for their reply.");
+  } catch (err) { toast(err.message); renderAll(); }
+  busy = false;
+}
+
+function openIntro() {
+  const top = S.deck[0];
+  if (!top) return;
+  introTarget = top.id;
+  $("#introTitle").textContent = "Coffee intro for " + top.name;
+  $("#introNote").value = "";
+  $("#introStatus").textContent = "";
+  $("#introModal").classList.add("show");
+}
+
+$("#cancelIntro").addEventListener("click", () => $("#introModal").classList.remove("show"));
+$("#sendIntro").addEventListener("click", () => {
+  const note = $("#introNote").value.trim();
+  $("#introModal").classList.remove("show");
+  doSwipe("right", note);
+});
+
+/* ------------------------------ report / unmatch --------------------------- */
+$("#cancelReport").addEventListener("click", () => $("#reportModal").classList.remove("show"));
+$("#confirmReport").addEventListener("click", async () => {
+  try {
+    S = await api("/api/unmatch", "POST", {
+      match_id: reportTarget, reason: $("#reportReason").value, report: $("#reportFlag").checked });
+    $("#reportModal").classList.remove("show");
+    renderAll();
+    toast("Unmatched. Thank you for keeping Brewed safe. 🛡");
+  } catch (err) { toast(err.message); }
+});
+
+/* ------------------------------ click routing ------------------------------ */
+document.addEventListener("click", async (e) => {
+  const el = e.target.closest("[data-action]");
+  if (!el) return;
+  const action = el.dataset.action;
+  if (action === "pass") doSwipe("left");
+  else if (action === "intro") openIntro();
+  else if (action === "goto-profile") showTab("profile");
+  else if (action === "speak") {
+    const all = [...S.deck, ...S.matches.map((m) => m.profile), ...(S.me ? [S.me] : [])];
+    const p = all.find((x) => x.id === el.dataset.id);
+    if (p) speak(p.name + ". " + p.vibe);
+  } else if (action === "brief") {
+    el.disabled = true;
+    try { S = await api("/api/brief", "POST", { match_id: el.dataset.id }); renderAll(); toast("Coffee Brief ready ☕"); }
+    catch (err) { toast(err.message); el.disabled = false; }
+  } else if (action === "report") {
+    reportTarget = el.dataset.id;
+    $("#reportModal").classList.add("show");
+  }
+});
+
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+// Keyboard shortcuts for the swipe deck
+document.addEventListener("keydown", (e) => {
+  const inDeck = $("#tab-discover").classList.contains("active");
+  const modalOpen = document.querySelector(".overlay.show");
+  const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName);
+  if (!inDeck || modalOpen || typing || !S.deck.length) return;
+  if (e.key === "ArrowLeft") doSwipe("left");
+  if (e.key === "ArrowRight") openIntro();
+});
+
+$("#resetBtn").addEventListener("click", async () => {
+  if (!confirm("Reset all demo data (profile, swipes, matches)?")) return;
+  S = await api("/api/reset", "POST", {});
+  buildForm();
+  $("#profileForm").reset();
+  renderAll();
+  showTab("profile");
+  toast("Demo data reset.");
+});
+
+/* ------------------------------ start up ----------------------------------- */
+setupMic($("#vibeMic"), $("#fVibe"), $("#vibeStatus"), $("#vibeLang"));
+setupMic($("#introMic"), $("#introNote"), $("#introStatus"), $("#introLang"));
+
+(async function init() {
+  try {
+    S = await api("/api/state");
+    buildForm();
+    renderAll();
+  } catch (err) {
+    toast("Could not load data: " + err.message);
+  }
+})();
+</script>
+{% endraw %}
+</body>
+</html>
