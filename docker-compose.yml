@@ -1,0 +1,14 @@
+# Docker Compose file: starts the Brewed web app with one command.
+services:
+  brewed:
+    build: .
+    container_name: brewed-livelihoods
+    ports:
+      - "5000:5000"            # open http://localhost:5000 in your browser
+    environment:
+      - PYTHONUNBUFFERED=1     # show logs immediately in the terminal
+      # OPTIONAL: leave empty to run in local demo mode (no key needed).
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    volumes:
+      - ./data:/app/data       # keeps brewed_state.json on your computer
+    restart: unless-stopped
